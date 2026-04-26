@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teoría de Conjuntos y Funciones en la Informática</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<!-- MathJax CDN -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)'], ['$', '$']],
+      displayMath: [['\\[', '\\]'], ['$$', '$$']],
+      tags: 'none'
+    },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+  };
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #050b18;
+  --bg2:       #080f22;
+  --glass:     rgba(8, 20, 55, 0.65);
+  --glass2:    rgba(4, 12, 35, 0.8);
+  --border:    rgba(56, 120, 255, 0.22);
+  --border2:   rgba(130, 60, 255, 0.28);
+  --neon:      #3878ff;
+  --neon2:     #9b5cff;
+  --neon3:     #00e5ff;
+  --accent:    #ff6b6b;
+  --text:      #d4deff;
+  --text2:     #8899cc;
+  --head:      #eef2ff;
+  --mono:      'Space Mono', monospace;
+  --sans:      'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ─── ANIMATED GRID BACKGROUND ─────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56,120,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,120,255,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -30%;
+  width: 90%;
+  height: 90%;
+  background: radial-gradient(ellipse, rgba(56,120,255,0.08) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  animation: orb1 18s ease-in-out infinite alternate;
+}
+
+@keyframes orb1 {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(15%, 20%); }
+}
+
+/* ─── NOISE OVERLAY ─────────────────────────────────────── */
+.noise {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.35;
+}
+
+/* ─── LAYOUT ─────────────────────────────────────────────── */
+.page-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ─── NAV ────────────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  background: rgba(5, 11, 24, 0.85);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: all .25s;
+  letter-spacing: .5px;
+}
+nav a:hover {
+  color: var(--neon3);
+  border-color: var(--neon3);
+  background: rgba(0,229,255,0.06);
+}
+
+/* ─── GLASS CARD ─────────────────────────────────────────── */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 52px 56px;
+  margin-bottom: 40px;
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 0 0 1px rgba(56,120,255,0.06),
+    0 8px 48px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent, var(--neon), var(--neon2), transparent);
+  opacity: .5;
+}
+
+.card.purple {
+  border-color: var(--border2);
+  box-shadow:
+    0 0 0 1px rgba(155,92,255,0.06),
+    0 8px 48px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.card.purple::before {
+  background: linear-gradient(90deg,
+    transparent, var(--neon2), var(--neon3), transparent);
+}
+
+/* ─── COVER CARD ─────────────────────────────────────────── */
+#cover {
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 72px 48px;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(56,120,255,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 65%, rgba(155,92,255,0.10) 0%, transparent 50%),
+    var(--glass);
+  margin-top: 36px;
+}
+
+.cover-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--neon3);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cover-tag::before, .cover-tag::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--neon3);
+  opacity: .5;
+}
+
+.cover-title {
+  font-family: var(--sans);
+  font-size: clamp(28px, 4.5vw, 52px);
+  font-weight: 700;
+  color: var(--head);
+  line-height: 1.2;
+  letter-spacing: -.5px;
+  max-width: 680px;
+}
+
+.cover-title span {
+  background: linear-gradient(135deg, var(--neon), var(--neon2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cover-divider {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon), var(--neon2));
+  margin: 28px auto;
+  border-radius: 2px;
+}
+
+.cover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.cover-meta .label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text2);
+  text-transform: uppercase;
+}
+.cover-meta .name {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--head);
+  margin-bottom: 4px;
+}
+.cover-meta .detail {
+  font-size: 13px;
+  color: var(--text2);
+}
+
+/* ─── SECTION HEADING ────────────────────────────────────── */
+.sec-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--neon);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--neon), transparent);
+  opacity: .35;
+}
+
+h2 {
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 700;
+  color: var(--head);
+  margin-bottom: 24px;
+  letter-spacing: -.3px;
+}
+
+h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--neon3);
+  margin: 32px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h3::before {
+  content: '▸';
+  color: var(--neon2);
+  font-size: 14px;
+}
+
+h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--head);
+  margin: 20px 0 8px;
+}
+
+p { margin-bottom: 14px; color: var(--text); }
+
+/* ─── THEORY GRID ────────────────────────────────────────── */
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.theory-chip {
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.theory-chip .chip-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--neon);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.theory-chip p { font-size: 13.5px; margin: 0; color: var(--text2); }
+
+/* ─── PROBLEM BOX ────────────────────────────────────────── */
+.problem-box {
+  background: rgba(4, 12, 38, 0.9);
+  border: 1px solid rgba(56,120,255,0.2);
+  border-left: 3px solid var(--neon);
+  border-radius: 0 14px 14px 0;
+  padding: 28px 32px;
+  margin: 28px 0;
+  position: relative;
+}
+
+.problem-box.alt {
+  border-left-color: var(--neon2);
+}
+
+.prob-number {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--neon);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.problem-box.alt .prob-number { color: var(--neon2); }
+
+.prob-statement {
+  background: rgba(56,120,255,0.06);
+  border: 1px solid rgba(56,120,255,0.12);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 14.5px;
+  color: var(--head);
+  font-style: italic;
+}
+
+.step {
+  margin: 14px 0;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.step-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text2);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.result-box {
+  background: linear-gradient(135deg,
+    rgba(56,120,255,0.08) 0%,
+    rgba(155,92,255,0.08) 100%);
+  border: 1px solid rgba(56,120,255,0.3);
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--head);
+}
+
+.result-box::before {
+  content: '✓';
+  font-size: 16px;
+  color: var(--neon3);
+  flex-shrink: 0;
+}
+
+/* ─── OPERATIONS TABLE ───────────────────────────────────── */
+.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.ops-table th {
+  background: rgba(56,120,255,0.12);
+  color: var(--neon3);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  text-align: left;
+  border: 1px solid var(--border);
+}
+.ops-table td {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+.ops-table tr:nth-child(even) td {
+  background: rgba(56,120,255,0.04);
+}
+
+/* ─── DIAGRAM SVG ────────────────────────────────────────── */
+.venn-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+.venn-wrap svg { max-width: 100%; }
+
+/* ─── CONCLUSIONS ────────────────────────────────────────── */
+.conclusion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.conclusion-item {
+  background: var(--glass2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 28px 26px;
+  position: relative;
+}
+.conclusion-item .c-num {
+  font-family: var(--mono);
+  font-size: 36px;
+  font-weight: 700;
+  color: rgba(56,120,255,0.15);
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  line-height: 1;
+}
+.conclusion-item h4 {
+  color: var(--neon3);
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.conclusion-item p { font-size: 13.5px; color: var(--text2); margin: 0; }
+
+/* ─── BIBLIOGRAPHY ───────────────────────────────────────── */
+.bib-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+.bib-list li {
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 22px;
+  font-size: 14px;
+  color: var(--text2);
+  display: flex;
+  gap: 14px;
+}
+.bib-list li .bib-n {
+  font-family: var(--mono);
+  color: var(--neon);
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.bib-list li a { color: var(--neon3); }
+
+/* ─── FUNCTION TYPES ─────────────────────────────────────── */
+.fn-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.fn-card {
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: var(--glass2);
+}
+.fn-card .fn-name { font-weight: 700; color: var(--head); margin-bottom: 6px; font-size: 15px; }
+.fn-card .fn-sym  { font-size: 28px; margin: 8px 0; }
+.fn-card p { font-size: 12.5px; color: var(--text2); margin: 0; }
+
+/* ─── APP USE CARDS ──────────────────────────────────────── */
+.use-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+@media(max-width:600px){ .use-grid { grid-template-columns: 1fr; } }
+
+.use-card {
+  background: rgba(0,229,255,0.05);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 12px;
+  padding: 20px;
+}
+.use-card .use-icon { font-size: 28px; margin-bottom: 8px; }
+.use-card h4 { color: var(--neon3); margin: 0 0 6px; font-size: 14px; }
+.use-card p  { font-size: 13px; color: var(--text2); margin: 0; }
+
+.limit-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+.limit-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text2);
+}
+.limit-list li::before {
+  content: '⚠';
+  color: #ff9f43;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 32px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: 1px;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media(max-width:768px) {
+  .card { padding: 32px 24px; }
+  #cover { padding: 48px 24px; }
+  .problem-box { padding: 20px 18px; }
+}
+
+/* ─── SCROLL REVEAL ANIMATION ────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .65s cubic-bezier(.22,1,.36,1),
+              transform .65s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ─── MathJax overrides ──────────────────────────────────── */
+.MJX-TEX { color: var(--head) !important; }
+
+/* inline formula highlight */
+.mf {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: rgba(56,120,255,0.1);
+  border: 1px solid rgba(56,120,255,0.2);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--neon3);
+}
+</style>
+</head>
+
+<body>
+<div class="noise"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#cover">Portada</a>
+  <a href="#intro">Introducción</a>
+  <a href="#teoria-a">Teoría A</a>
+  <a href="#problemas">Problemas</a>
+  <a href="#teoria-b">Parte B</a>
+  <a href="#conclusiones">Conclusiones</a>
+  <a href="#fuentes">Fuentes</a>
+</nav>
+
+<div class="page-wrap">
+
+<!-- ─── COVER ─────────────────────────────────────────────── -->
+<section id="cover" class="card reveal">
+  <div class="cover-tag">Informe Académico · Matemática Discreta</div>
+  <h1 class="cover-title">
+    Teoría de <span>Conjuntos y Funciones</span> en la Informática
+  </h1>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <span class="label">Elaborado por</span>
+    <span class="name">Dayron Ramirez De La Cruz</span>
+    <span class="detail">Guía de Problemas · Teoría de Conjuntos &amp; Funciones</span>
+    <span class="detail" style="margin-top:6px; font-family:var(--mono); font-size:11px; color:var(--neon); letter-spacing:2px;">2025</span>
+  </div>
+</section>
+
+<!-- ─── INTRO ─────────────────────────────────────────────── -->
+<section id="intro" class="card reveal">
+  <div class="sec-label">Sección 01</div>
+  <h2>Introducción</h2>
+  <p>La matemática discreta constituye uno de los pilares fundamentales sobre los que se edifica la informática moderna. Lejos de ser un conjunto de abstracciones teóricas, sus conceptos —la teoría de conjuntos, la lógica proposicional, las relaciones, las funciones y la teoría de grafos— tienen correspondencia directa con estructuras de datos, diseño de algoritmos, bases de datos relacionales y arquitectura de sistemas.</p>
+  <p>En particular, la <strong style="color:var(--neon3)">teoría de conjuntos</strong> provee el lenguaje formal para describir colecciones de objetos sin ambigüedades, lo que se traduce en operaciones sobre bases de datos (SELECT, UNION, INTERSECT), en la gestión de memoria y en la representación de grafos y árboles. Por otro lado, la <strong style="color:var(--neon2)">teoría de funciones</strong> formaliza el concepto de mapeo entre dominios, siendo esencial en criptografía, compresión de datos, transformadas de señal y paradigmas de programación funcional.</p>
+  <p>El presente informe desarrolla los conceptos teóricos esenciales de ambas áreas y los pone en práctica mediante la resolución detallada de diez problemas de la guía académica, para luego conectar la teoría de funciones con una aplicación concreta en el campo de la compresión de datos.</p>
+</section>
+
+<!-- ─── PARTE A TEORÍA ─────────────────────────────────────── -->
+<section id="teoria-a" class="card reveal">
+  <div class="sec-label">Sección 02 · Parte A</div>
+  <h2>Teoría de Conjuntos — Resumen</h2>
+
+  <h3>Conceptos Fundamentales</h3>
+  <div class="theory-grid">
+    <div class="theory-chip">
+      <div class="chip-title">Conjunto</div>
+      <p>Colección bien definida de objetos llamados elementos. Se denota con letras mayúsculas: \(A, B, C, \ldots\)</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Pertenencia (\(\in\))</div>
+      <p>\(x \in A\) indica que \(x\) es un elemento de \(A\). Lo contrario: \(x \notin A\).</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Inclusión (\(\subseteq\))</div>
+      <p>\(A \subseteq B\) si todo elemento de \(A\) también pertenece a \(B\). Si además \(A \neq B\), se dice \(A \subset B\).</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Conjunto Vacío</div>
+      <p>\(\emptyset = \{\}\) — Contiene cero elementos. Es subconjunto de cualquier conjunto.</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Conjunto Unitario</div>
+      <p>Contiene exactamente un elemento: \(\{a\}\). No confundir \(\{a\}\) con \(a\).</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Conjunto Universal</div>
+      <p>\(U\) — Contiene todos los elementos del universo de discurso en el contexto dado.</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Conjunto Potencia</div>
+      <p>\(\mathcal{P}(A)\) — Conjunto de todos los subconjuntos de \(A\). Si \(n(A)=k\), entonces \(n(\mathcal{P}(A)) = 2^k\).</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Cardinal \(n(A)\)</div>
+      <p>Cantidad de elementos de un conjunto finito. Determina el tamaño del conjunto potencia.</p>
+    </div>
+  </div>
+
+  <h3>Operaciones entre Conjuntos</h3>
+  <table class="ops-table">
+    <thead>
+      <tr><th>Operación</th><th>Notación</th><th>Definición</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Unión</td>
+        <td>\(A \cup B\)</td>
+        <td>Elementos que pertenecen a \(A\) <em>o</em> a \(B\) (o a ambos).</td>
+      </tr>
+      <tr>
+        <td>Intersección</td>
+        <td>\(A \cap B\)</td>
+        <td>Elementos comunes a \(A\) y a \(B\).</td>
+      </tr>
+      <tr>
+        <td>Diferencia</td>
+        <td>\(A - B\)</td>
+        <td>Elementos de \(A\) que <em>no</em> pertenecen a \(B\).</td>
+      </tr>
+      <tr>
+        <td>Complemento</td>
+        <td>\(A^c\)</td>
+        <td>Elementos del universal que no pertenecen a \(A\). \(A^c = U - A\).</td>
+      </tr>
+      <tr>
+        <td>Producto Cartesiano</td>
+        <td>\(A \times B\)</td>
+        <td>Conjunto de todos los pares ordenados \((a, b)\) con \(a \in A,\ b \in B\).</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ─── PROBLEMAS ─────────────────────────────────────────── -->
+<section id="problemas" class="card reveal">
+  <div class="sec-label">Sección 03 · Parte A</div>
+  <h2>Guía de Problemas — Resolución Detallada</h2>
+
+  <!-- ── PROBLEMA 1 ── -->
+  <div class="problem-box">
+    <div class="prob-number">Problema 01</div>
+    <div class="prob-statement">
+      En una fiesta familiar participan solo mujeres y varones adultos. Si la suma de los cardinales de los conjuntos potencia de varones y mujeres es 160, ¿cuántas parejas mixtas de baile se pueden formar?
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Planteo</div>
+      Sea \(v = n(\text{Varones})\) y \(m = n(\text{Mujeres})\). La condición es:
+      \[
+        |\mathcal{P}(V)| + |\mathcal{P}(M)| = 2^v + 2^m = 160
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Factorización de 160</div>
+      Buscamos dos potencias de 2 que sumen 160:
+      \[
+        160 = 128 + 32 = 2^7 + 2^5
+      \]
+      Por lo tanto: \(v = 7\) varones y \(m = 5\) mujeres (o viceversa).
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 3 — Parejas mixtas</div>
+      Una pareja mixta requiere elegir 1 varón de 7 y 1 mujer de 5. Eso corresponde al producto cartesiano:
+      \[
+        \text{Parejas} = v \times m = 7 \times 5 = 35
+      \]
+    </div>
+
+    <div class="result-box">
+      Se pueden formar \(\mathbf{35}\) parejas mixtas de baile.
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 2 ── -->
+  <div class="problem-box alt">
+    <div class="prob-number">Problema 02</div>
+    <div class="prob-statement">
+      Sean \(M = \{m \in \mathbb{Z} \mid m^5 + 4m = 5m^3\}\) y \(L = \{m \in M \mid \exists\, l \in \mathbb{Z} \wedge m = l^2\}\). Calcule el cardinal del conjunto potencia de \(M - L\).
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Resolver la ecuación para M</div>
+      \[
+        m^5 + 4m = 5m^3 \implies m^5 - 5m^3 + 4m = 0
+      \]
+      \[
+        m(m^4 - 5m^2 + 4) = 0 \implies m(m^2 - 1)(m^2 - 4) = 0
+      \]
+      \[
+        m(m-1)(m+1)(m-2)(m+2) = 0
+      \]
+      \[
+        M = \{-2,\; -1,\; 0,\; 1,\; 2\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Determinar L (cuadrados perfectos en M)</div>
+      \(L\) contiene elementos de \(M\) que son cuadrados perfectos de algún entero \(l\):
+      \[
+        0 = 0^2 \in L, \quad 1 = 1^2 \in L, \quad (-1 = (-1)^2\,\text{?}\; \text{No, } (-1)^2 = 1 \neq -1)
+      \]
+      \[
+        L = \{0,\; 1\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 3 — Diferencia y conjunto potencia</div>
+      \[
+        M - L = \{-2,\; -1,\; 0,\; 1,\; 2\} - \{0,\; 1\} = \{-2,\; -1,\; 2\}
+      \]
+      \[
+        n(M - L) = 3 \implies |\mathcal{P}(M - L)| = 2^3 = 8
+      \]
+    </div>
+
+    <div class="result-box">
+      \(|\mathcal{P}(M - L)| = \mathbf{8}\)
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 3 ── -->
+  <div class="problem-box">
+    <div class="prob-number">Problema 03</div>
+    <div class="prob-statement">
+      Se dispone de 4 frascos de temperas de colores diferentes, con los cuales se desea obtener tonos adicionales mezclándolos en la misma proporción. ¿Cuántos tonos como máximo se podrán obtener?
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Modelo matemático</div>
+      Cada mezcla corresponde a elegir al menos 2 colores de los 4 disponibles (mezclar 1 solo no genera un tono nuevo). El número de subsets de tamaño \(k\) de 4 elementos es \(\binom{4}{k}\).
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Contar combinaciones</div>
+      \[
+        \binom{4}{2} + \binom{4}{3} + \binom{4}{4} = 6 + 4 + 1 = 11
+      \]
+      <p style="font-size:13px; color:var(--text2); margin-top:8px;">
+        Esto equivale a \(2^4 - \binom{4}{0} - \binom{4}{1} = 16 - 1 - 4 = 11\).
+      </p>
+    </div>
+
+    <div class="result-box">
+      Se pueden obtener como máximo \(\mathbf{11}\) tonos adicionales.
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 4 ── -->
+  <div class="problem-box alt">
+    <div class="prob-number">Problema 04</div>
+    <div class="prob-statement">
+      Sean \(A = \{n \in \mathbb{Z} \mid 3 \le n \le 20\}\), \(B = \{n-5 \mid n \in A\}\),
+      \(R = \{(x,z) \in A\times B \mid z = 3x - 5\}\),
+      \(S = \{(x,z) \in A\times B \mid 2x = z + 1\}\).
+      Halle \(R - S\) y \(R \cap S\).
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Determinar A y B</div>
+      \[
+        A = \{3, 4, 5, \ldots, 20\},\quad n(A) = 18
+      \]
+      \[
+        B = \{3-5, 4-5, \ldots, 20-5\} = \{-2, -1, 0, 1, \ldots, 15\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Construir R (\(z = 3x - 5\), con \(x \in A\), \(z \in B\))</div>
+      Restricción de rango: \(-2 \le 3x - 5 \le 15 \Rightarrow 1 \le x \le 6{.}67\). Combinado con \(x \in A\) (\(x \ge 3\)): \(x \in \{3,4,5,6\}\).
+      \[
+        R = \{(3,4),\; (4,7),\; (5,10),\; (6,13)\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 3 — Construir S (\(z = 2x - 1\), con \(x \in A\), \(z \in B\))</div>
+      Restricción: \(-2 \le 2x - 1 \le 15 \Rightarrow -0{.}5 \le x \le 8\). Con \(x \in A\): \(x \in \{3,4,5,6,7,8\}\).
+      \[
+        S = \{(3,5),\; (4,7),\; (5,9),\; (6,11),\; (7,13),\; (8,15)\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 4 — Operaciones</div>
+      El par \((4, 7)\) es el único elemento común:
+      \[
+        R \cap S = \{(4,\; 7)\}
+      \]
+      \[
+        R - S = R \setminus \{(4,7)\} = \{(3,4),\; (5,10),\; (6,13)\}
+      \]
+    </div>
+
+    <div class="result-box">
+      \(R \cap S = \{(4,7)\}\) y \(R - S = \{(3,4),\,(5,10),\,(6,13)\}\)
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 5 ── -->
+  <div class="problem-box">
+    <div class="prob-number">Problema 05</div>
+    <div class="prob-statement">
+      Si \(A = \left\{\dfrac{3|x|-1}{5} \in \mathbb{Z}^+ \;\Big|\; 16 \le x^2 \le 144\right\}\) y \(B = \{x \in \mathbb{Z}^+ \mid x > 4 \to x = 6\}\). Calcule: \(n[(A-B) \times A]\).
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Determinar los valores de |x|</div>
+      \[
+        16 \le x^2 \le 144 \implies 4 \le |x| \le 12
+      \]
+      \[
+        |x| \in \{4,5,6,7,8,9,10,11,12\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Filtrar para que (3|x|−1)/5 ∈ ℤ⁺</div>
+      Necesitamos \(3|x| - 1 \equiv 0 \pmod{5}\), es decir \(3|x| \equiv 1 \pmod{5}\).
+      Como \(3 \cdot 2 = 6 \equiv 1 \pmod 5\), se requiere \(|x| \equiv 2 \pmod{5}\).
+      De los valores posibles: \(|x| = 7\) y \(|x| = 12\).
+      \[
+        |x|=7: \frac{3(7)-1}{5} = \frac{20}{5} = 4 \in \mathbb{Z}^+
+      \]
+      \[
+        |x|=12: \frac{3(12)-1}{5} = \frac{35}{5} = 7 \in \mathbb{Z}^+
+      \]
+      \[
+        A = \{4,\; 7\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 3 — Determinar B</div>
+      \(B = \{x \in \mathbb{Z}^+ \mid (x > 4) \to (x = 6)\}\): un entero positivo pertenece a \(B\) si no es mayor que 4, <em>o</em> si es exactamente 6.
+      \[
+        B = \{1,\; 2,\; 3,\; 4,\; 6\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 4 — Cardinalidad del producto</div>
+      \[
+        A - B = \{4,7\} - \{1,2,3,4,6\} = \{7\}, \quad n(A-B) = 1
+      \]
+      \[
+        n\bigl[(A-B) \times A\bigr] = n(A-B) \cdot n(A) = 1 \times 2 = 2
+      \]
+    </div>
+
+    <div class="result-box">
+      \(n[(A-B) \times A] = \mathbf{2}\)
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 6 ── -->
+  <div class="problem-box alt">
+    <div class="prob-number">Problema 06</div>
+    <div class="prob-statement">
+      Sean \(M = \left\{\dfrac{2t-1}{3} \in \mathbb{Z} \;\Big|\; 2 \le t \le 10\right\}\) y \(N = \left\{\dfrac{\sqrt[3]{t}-1}{2} \in \mathbb{Z} \;\Big|\; 1 \le t \le 512\right\}\). Determine \(M \cup N\), \(M \cap N\), \(M - N\) y \(N - M\).
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Construir M</div>
+      \((2t-1)/3 \in \mathbb{Z} \Rightarrow 2t - 1 \equiv 0 \pmod{3} \Rightarrow 2t \equiv 1 \pmod{3} \Rightarrow t \equiv 2 \pmod{3}\).
+      Para \(t \in [2,10]\): \(t \in \{2, 5, 8\}\).
+      \[
+        t=2: \tfrac{3}{3}=1,\quad t=5: \tfrac{9}{3}=3,\quad t=8: \tfrac{15}{3}=5
+      \]
+      \[
+        M = \{1,\; 3,\; 5\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Construir N</div>
+      \((\sqrt[3]{t}-1)/2 \in \mathbb{Z}\) requiere que \(\sqrt[3]{t}\) sea entero <em>impar</em> (para que sea divisible por 2).
+      Cubos perfectos en \([1,512]\): \(t \in \{1,8,27,64,125,216,343,512\}\), con \(\sqrt[3]{t} \in \{1,2,3,4,5,6,7,8\}\).
+      Valores impares de \(\sqrt[3]{t}\): \(1, 3, 5, 7\).
+      \[
+        t=1: \tfrac{0}{2}=0,\quad t=27: \tfrac{2}{2}=1,\quad t=125: \tfrac{4}{2}=2,\quad t=343: \tfrac{6}{2}=3
+      \]
+      \[
+        N = \{0,\; 1,\; 2,\; 3\}
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 3 — Operaciones</div>
+      \[
+        M \cup N = \{0,\; 1,\; 2,\; 3,\; 5\}
+      \]
+      \[
+        M \cap N = \{1,\; 3\}
+      \]
+      \[
+        M - N = \{5\}
+      \]
+      \[
+        N - M = \{0,\; 2\}
+      \]
+    </div>
+
+    <div class="result-box" style="flex-direction:column; align-items:flex-start; gap:6px;">
+      <span>\(M \cup N = \{0,1,2,3,5\}\)</span>
+      <span>\(M \cap N = \{1,3\}\)</span>
+      <span>\(M - N = \{5\}\)</span>
+      <span>\(N - M = \{0,2\}\)</span>
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 7 ── -->
+  <div class="problem-box">
+    <div class="prob-number">Problema 07</div>
+    <div class="prob-statement">
+      Una empresa de transporte dispone de cierto número de combis (5 en reparación). Mañanas: 42, Tardes: 38, Noches: 30, M∩T: 20, T∩N: 16, M∩N: 8, M∩T∩N: 5. ¿Cuántas combis hay en total?
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Principio de inclusión-exclusión</div>
+      \[
+        |M \cup T \cup N| = |M| + |T| + |N| - |M\cap T| - |T\cap N| - |M\cap N| + |M\cap T\cap N|
+      \]
+      \[
+        = 42 + 38 + 30 - 20 - 16 - 8 + 5 = 71
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Total de combis</div>
+      Las 71 combis activas más las 5 en reparación:
+      \[
+        \text{Total} = 71 + 5 = 76
+      \]
+    </div>
+
+    <div class="result-box">
+      La empresa tiene \(\mathbf{76}\) combis en total.
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 8 ── -->
+  <div class="problem-box alt">
+    <div class="prob-number">Problema 08</div>
+    <div class="prob-statement">
+      Dado \(A = \{a;\; \{b,c\};\; c\}\), ¿cuántas proposiciones son falsas? Justifique.
+    </div>
+
+    <div class="step">
+      <div class="step-label">Análisis — Elementos de A</div>
+      \(A\) tiene tres elementos: \(a\), \(\{b,c\}\) y \(c\). Note que \(b \notin A\).
+    </div>
+
+    <table class="ops-table" style="margin:16px 0;">
+      <thead>
+        <tr><th>#</th><th>Proposición</th><th>Valor</th><th>Justificación</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>I</td>
+          <td>\(\{b,c\} \subset A\)</td>
+          <td style="color:#ff6b6b">FALSA</td>
+          <td>\(\{b,c\}\) es elemento de \(A\), no subconjunto. Además \(b \notin A\).</td>
+        </tr>
+        <tr>
+          <td>II</td>
+          <td>\(\{b,c\} \in A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>\(\{b,c\}\) está listado explícitamente como elemento de \(A\).</td>
+        </tr>
+        <tr>
+          <td>III</td>
+          <td>\(\{\{b,c\}\} \subset A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>Como \(\{b,c\} \in A\), el conjunto \(\{\{b,c\}\}\) es subconjunto de \(A\).</td>
+        </tr>
+        <tr>
+          <td>IV</td>
+          <td>\(c \in A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>\(c\) es el tercer elemento de \(A\).</td>
+        </tr>
+        <tr>
+          <td>V</td>
+          <td>\(\{c\} \subset A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>Como \(c \in A\), el singleton \(\{c\}\) es subconjunto de \(A\).</td>
+        </tr>
+        <tr>
+          <td>VI</td>
+          <td>\(\{c\} \in A\)</td>
+          <td style="color:#ff6b6b">FALSA</td>
+          <td>\(\{c\}\) no está listado como elemento de \(A\); \(c \in A\) pero \(\{c\} \neq c\).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="result-box">
+      Hay \(\mathbf{2}\) proposiciones falsas: la I y la VI.
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 9 ── -->
+  <div class="problem-box">
+    <div class="prob-number">Problema 09</div>
+    <div class="prob-statement">
+      Dado \(A = \{1;\; 2;\; \{1\};\; m;\; n;\; p\}\). Indique cuántas son verdaderas.
+    </div>
+
+    <div class="step">
+      <div class="step-label">Elementos de A</div>
+      Los 6 elementos son: \(1,\; 2,\; \{1\},\; m,\; n,\; p\). Note que \(\{1\}\) es un elemento (conjunto unitario) distinto de \(1\).
+    </div>
+
+    <table class="ops-table" style="margin:16px 0;">
+      <thead>
+        <tr><th>Proposición</th><th>Valor</th><th>Justificación</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>\(\{1,2\} \in A\)</td>
+          <td style="color:#ff6b6b">FALSA</td>
+          <td>\(\{1,2\}\) no aparece como elemento de \(A\).</td>
+        </tr>
+        <tr>
+          <td>\(\{1,2,m\} \subset A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>\(1 \in A\), \(2 \in A\), \(m \in A\); el subset es válido.</td>
+        </tr>
+        <tr>
+          <td>\(\{1\} \in A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>\(\{1\}\) aparece explícitamente como elemento.</td>
+        </tr>
+        <tr>
+          <td>\(\{m,n\} \subset A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>\(m \in A\) y \(n \in A\).</td>
+        </tr>
+        <tr>
+          <td>\(\{1,\{1\}\} \in \mathcal{P}(A)\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>\(1 \in A\) y \(\{1\} \in A\), por lo que \(\{1,\{1\}\} \subseteq A\), luego pertenece al conjunto potencia.</td>
+        </tr>
+        <tr>
+          <td>\(\emptyset \in \mathcal{P}(A)\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>El vacío es siempre subconjunto de \(A\), luego \(\emptyset \in \mathcal{P}(A)\).</td>
+        </tr>
+        <tr>
+          <td>\(\emptyset \in A\)</td>
+          <td style="color:#ff6b6b">FALSA</td>
+          <td>\(\emptyset\) no aparece listado como elemento de \(A\).</td>
+        </tr>
+        <tr>
+          <td>\(\emptyset \subset A\)</td>
+          <td style="color:#51cf66">VERDADERA</td>
+          <td>El conjunto vacío es subconjunto de cualquier conjunto.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="result-box">
+      Son \(\mathbf{6}\) proposiciones verdaderas (y 2 falsas).
+    </div>
+  </div>
+
+  <!-- ── PROBLEMA 10 ── -->
+  <div class="problem-box alt">
+    <div class="prob-number">Problema 10</div>
+    <div class="prob-statement">
+      Dados \(P = \{2,4,6,8,10,12\}\), \(Q = \{4,8,12\}\), \(R = \{3,6,9,12,15\}\), \(S = \{3,9,15\}\). Represente en diagramas de Venn e identifique los subconjuntos.
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 1 — Identificar relaciones de inclusión</div>
+      \[
+        Q \subset P \quad \text{(todos los elementos de Q están en P)}
+      \]
+      \[
+        S \subset R \quad \text{(todos los elementos de S están en R)}
+      \]
+      \[
+        P \cap R = \{6, 12\}, \quad Q \cap R = \{12\}, \quad Q \cap S = \emptyset
+      \]
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 2 — Zonas del diagrama de Venn (P, R)</div>
+      \[
+        P \text{ solamente} = \{2,4,8,10\} \setminus R = \{2,4,8,10\}
+      \]
+      \[
+        R \text{ solamente} = \{3,9,15\} = S
+      \]
+      \[
+        P \cap R = \{6,12\}
+      \]
+    </div>
+
+    <!-- SVG Venn Diagram -->
+    <div class="venn-wrap">
+      <svg viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" width="520" height="260">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Background -->
+        <rect width="520" height="260" rx="14" fill="rgba(4,12,35,0.9)" stroke="rgba(56,120,255,0.2)" stroke-width="1"/>
+
+        <!-- Circle P -->
+        <circle cx="185" cy="130" r="100" fill="rgba(56,120,255,0.12)" stroke="#3878ff" stroke-width="1.5" filter="url(#glow)"/>
+        <!-- Circle R -->
+        <circle cx="335" cy="130" r="100" fill="rgba(155,92,255,0.12)" stroke="#9b5cff" stroke-width="1.5" filter="url(#glow)"/>
+
+        <!-- Labels -->
+        <text x="120" y="80" fill="#3878ff" font-family="Space Mono,monospace" font-size="18" font-weight="bold">P</text>
+        <text x="385" y="80" fill="#9b5cff" font-family="Space Mono,monospace" font-size="18" font-weight="bold">R</text>
+
+        <!-- P only elements -->
+        <text x="100" y="130" fill="#8899cc" font-family="Space Mono,monospace" font-size="11" text-anchor="middle">2, 4</text>
+        <text x="100" y="148" fill="#8899cc" font-family="Space Mono,monospace" font-size="11" text-anchor="middle">8, 10</text>
+        <!-- Q label inside P -->
+        <text x="148" y="172" fill="#3878ff" font-family="Space Mono,monospace" font-size="10" text-anchor="middle" opacity=".8">Q⊂P</text>
+
+        <!-- Intersection P∩R -->
+        <text x="260" y="126" fill="#00e5ff" font-family="Space Mono,monospace" font-size="11" text-anchor="middle">6, 12</text>
+        <text x="260" y="145" fill="#00e5ff" font-family="Space Mono,monospace" font-size="10" text-anchor="middle" opacity=".7">(Q∩R={12})</text>
+
+        <!-- R only elements -->
+        <text x="415" y="130" fill="#b39ddb" font-family="Space Mono,monospace" font-size="11" text-anchor="middle">3, 9, 15</text>
+        <!-- S label inside R -->
+        <text x="415" y="150" fill="#9b5cff" font-family="Space Mono,monospace" font-size="10" text-anchor="middle" opacity=".8">S⊂R</text>
+      </svg>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Paso 3 — Subconjuntos identificados</div>
+      <table class="ops-table">
+        <thead><tr><th>Relación</th><th>Conjunto</th></tr></thead>
+        <tbody>
+          <tr><td>\(Q \subset P\)</td><td>\(\{4,8,12\} \subset \{2,4,6,8,10,12\}\)</td></tr>
+          <tr><td>\(S \subset R\)</td><td>\(\{3,9,15\} \subset \{3,6,9,12,15\}\)</td></tr>
+          <tr><td>\(P \cap R\)</td><td>\(\{6, 12\}\)</td></tr>
+          <tr><td>\(Q \cap R\)</td><td>\(\{12\}\)</td></tr>
+          <tr><td>\(P \cup R\)</td><td>\(\{2,3,4,6,8,9,10,12,15\}\)</td></tr>
+          <tr><td>\(P - R\)</td><td>\(\{2,4,8,10\}\)</td></tr>
+          <tr><td>\(R - P\)</td><td>\(\{3,9,15\} = S\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="result-box">
+      \(Q \subset P\), \(S \subset R\), \(P \cap R = \{6,12\}\), \(Q \cap R = \{12\}\).
+    </div>
+  </div>
+</section>
+
+<!-- ─── PARTE B — FUNCIONES ───────────────────────────────── -->
+<section id="teoria-b" class="card purple reveal">
+  <div class="sec-label" style="color:var(--neon2)">Sección 04 · Parte B</div>
+  <h2>Teoría de Funciones — Resumen y Aplicación</h2>
+
+  <h3>Definiciones Fundamentales</h3>
+  <div class="theory-grid">
+    <div class="theory-chip">
+      <div class="chip-title">Par Ordenado</div>
+      <p>Pareja \((a, b)\) donde el orden importa: \((a,b) \neq (b,a)\) en general.</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Producto Cartesiano</div>
+      <p>\(A \times B = \{(a,b) \mid a \in A, b \in B\}\). Base de relaciones y funciones.</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Relación</div>
+      <p>Subconjunto de \(A \times B\). Puede ser cualquier colección de pares ordenados.</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Función</div>
+      <p>Relación donde a cada \(a \in A\) le corresponde exactamente un \(b \in B\). \(f: A \to B\).</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Dominio</div>
+      <p>Conjunto \(A\) de todos los valores de entrada válidos de \(f\).</p>
+    </div>
+    <div class="theory-chip">
+      <div class="chip-title">Rango / Imagen</div>
+      <p>Conjunto de todos los valores de salida: \(\text{Im}(f) = \{f(a) \mid a \in A\} \subseteq B\).</p>
+    </div>
+  </div>
+
+  <h3>Tipos Especiales de Funciones</h3>
+  <div class="fn-types">
+    <div class="fn-card">
+      <div class="fn-name">Inyectiva (1 a 1)</div>
+      <div class="fn-sym">→</div>
+      <p>Cada elemento del dominio mapea a un elemento <em>único</em> del codominio. \(f(a_1)=f(a_2) \Rightarrow a_1=a_2\).</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">Sobreyectiva (Sobre)</div>
+      <div class="fn-sym">↠</div>
+      <p>Todo elemento del codominio tiene al menos una preimagen. \(\forall b \in B,\ \exists\, a \in A: f(a)=b\).</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">Biyectiva</div>
+      <div class="fn-sym">⇄</div>
+      <p>Es <em>inyectiva y sobreyectiva</em> simultáneamente. Permite definir la función inversa \(f^{-1}\).</p>
+    </div>
+  </div>
+
+  <h3>Aplicación: Algoritmos de Compresión de Datos</h3>
+
+  <h4>📋 Descripción de la Aplicación</h4>
+  <p>La compresión de datos es el proceso de reducir el tamaño de archivos digitales mediante la transformación matemática de su representación. Formalmente, un algoritmo de compresión se puede modelar como una <strong style="color:var(--neon3)">función</strong> \(f: \mathcal{D} \to \mathcal{C}\) donde \(\mathcal{D}\) es el conjunto de datos originales y \(\mathcal{C}\) es el conjunto de datos comprimidos, con la propiedad de que \(|\mathcal{C}| \ll |\mathcal{D}|\) (el tamaño disminuye).</p>
+  <p>En compresión <em>sin pérdida</em> (lossless), se requiere que exista una función inversa \(f^{-1}: \mathcal{C} \to \mathcal{D}\), lo que implica que \(f\) debe ser <strong style="color:var(--neon2)">biyectiva</strong>. En compresión <em>con pérdida</em> (lossy), \(f\) es sobreyectiva pero no necesariamente inyectiva, pues se descarta información irrelevante perceptualmente.</p>
+
+  <h4>🔬 Análisis Matemático</h4>
+  <p>Sea \(X = \{x_1, x_2, \ldots, x_n\}\) el conjunto de símbolos fuente con probabilidades \(P(x_i)\). El algoritmo de <strong>Huffman</strong> construye una función biyectiva:</p>
+  \[
+    f_H: X \longrightarrow \{0,1\}^*
+  \]
+  <p>donde cada símbolo recibe un código de longitud variable \(\ell(x_i)\) tal que:</p>
+  \[
+    \ell(x_i) \approx -\log_2 P(x_i)
+  \]
+  <p>La longitud esperada del mensaje comprimido es \(L = \sum_{i} P(x_i)\,\ell(x_i)\), que por el Teorema de Shannon satisface \(L \ge H(X)\), donde \(H(X) = -\sum_i P(x_i)\log_2 P(x_i)\) es la entropía de la fuente. La función \(f_H\) es biyectiva (condición de decodificabilidad única), lo que garantiza la reconstrucción exacta \(f_H^{-1} \circ f_H = \text{Id}_X\).</p>
+  <p>En contraste, la compresión JPEG aplica la Transformada Coseno Discreta (DCT), que es una función lineal biyectiva en el dominio exacto, seguida de cuantización (función sobreyectiva no inyectiva), haciendo el proceso irreversible.</p>
+
+  <h4>💡 Usos Reales</h4>
+  <div class="use-grid">
+    <div class="use-card">
+      <div class="use-icon">📦</div>
+      <h4>Archivos ZIP / GZIP</h4>
+      <p>Utilizan el algoritmo DEFLATE (combinación de LZ77 y Huffman). Función biyectiva que garantiza recuperación exacta del archivo original. Esencial en distribución de software, copias de seguridad y transferencia web (HTTP gzip).</p>
+    </div>
+    <div class="use-card">
+      <div class="use-icon">🎬</div>
+      <h4>Streaming de Video (H.265/HEVC)</h4>
+      <p>Compresión con pérdida controlada usando predicción inter-cuadros y cuantización. Permite transmitir video 4K en plataformas como Netflix o YouTube con anchos de banda manejables, reduciendo hasta un 50% respecto a H.264.</p>
+    </div>
+  </div>
+
+  <h4>⚠ Limitaciones y Restricciones</h4>
+  <ul class="limit-list">
+    <li>En compresión con pérdida, la función no es inyectiva, haciendo imposible la recuperación exacta; distintos archivos originales pueden generar el mismo archivo comprimido.</li>
+    <li>El Teorema de Incompresibilidad establece que no puede existir un algoritmo que comprima <em>cualquier</em> archivo sin excepción: siempre hay archivos que no se pueden reducir (paradoja del conjunto potencia).</li>
+    <li>Los algoritmos de compresión sin pérdida tienen un límite teórico en la tasa de compresión dado por la entropía de Shannon: \(L \ge H(X)\).</li>
+    <li>El proceso de compresión/descompresión consume recursos de CPU y memoria, creando un compromiso entre tamaño del archivo y tiempo de procesamiento.</li>
+    <li>La efectividad depende de la distribución estadística de los datos; datos ya comprimidos o cifrados tienen alta entropía y prácticamente no se comprimen más.</li>
+  </ul>
+</section>
+
+<!-- ─── CONCLUSIONES ──────────────────────────────────────── -->
+<section id="conclusiones" class="card reveal">
+  <div class="sec-label">Sección 05</div>
+  <h2>Conclusiones</h2>
+  <div class="conclusion-grid">
+    <div class="conclusion-item">
+      <span class="c-num">01</span>
+      <h4>Los conjuntos son la base de las estructuras de datos</h4>
+      <p>Las operaciones de teoría de conjuntos (unión, intersección, diferencia) tienen traducción directa en lenguajes de consulta como SQL y en la implementación de estructuras como conjuntos hash, árboles B y tablas de enrutamiento, demostrando que la abstracción matemática formaliza y optimiza el diseño computacional.</p>
+    </div>
+    <div class="conclusion-item">
+      <span class="c-num">02</span>
+      <h4>Las funciones biyectivas garantizan integridad de datos</h4>
+      <p>El concepto de biyectividad es fundamental en criptografía y compresión sin pérdida: toda transformación reversible de datos es una función biyectiva. Comprender esto desde la teoría de funciones permite diseñar algoritmos correctos, sin colisiones ni pérdida de información, con fundamento matemático sólido.</p>
+    </div>
+    <div class="conclusion-item">
+      <span class="c-num">03</span>
+      <h4>La teoría tiene límites formalizados matemáticamente</h4>
+      <p>El estudio de conjuntos potencia y cardinalidades revela limitaciones teóricas inconquistables: la imposibilidad de comprimir todos los archivos (paradoja de la biyección con el conjunto potencia) o los límites de Shannon en compresión son consecuencias directas de teoremas matemáticos, recordando que la informática es, en su núcleo, matemática aplicada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FUENTES ────────────────────────────────────────────── -->
+<section id="fuentes" class="card purple reveal">
+  <div class="sec-label" style="color:var(--neon2)">Sección 06</div>
+  <h2>Fuentes Bibliográficas</h2>
+  <ul class="bib-list">
+    <li>
+      <span class="bib-n">[1]</span>
+      <span>Rosen, K. H. (2019). <em>Discrete Mathematics and Its Applications</em> (8.ª ed.). McGraw-Hill Education. ISBN: 978-1-259-67651-2.</span>
+    </li>
+    <li>
+      <span class="bib-n">[2]</span>
+      <span>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4.ª ed.). MIT Press. ISBN: 978-0-262-04630-5. [Capítulo 16: Algoritmos Voraces — Códigos de Huffman].</span>
+    </li>
+    <li>
+      <span class="bib-n">[3]</span>
+      <span>Sayood, K. (2017). <em>Introduction to Data Compression</em> (5.ª ed.). Morgan Kaufmann Publishers. ISBN: 978-0-128-09474-7.</span>
+    </li>
+  </ul>
+</section>
+
+</div><!-- /page-wrap -->
+
+<footer>
+  <span>Dayron Ramirez De La Cruz &nbsp;·&nbsp; Teoría de Conjuntos y Funciones en la Informática &nbsp;·&nbsp; 2025</span>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver(
+  entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  }),
+  { threshold: 0.06 }
+);
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
